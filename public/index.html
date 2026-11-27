@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>АвтоСервис СТО — Информационная система</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="topbar">
+        <div class="container topbar-inner">
+            <a href="#services" class="brand" id="brandLink">
+                <span class="brand-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+                    </svg>
+                </span>
+                <span class="brand-text">
+                    <strong>АвтоСервис СТО</strong>
+                    <small>Онлайн-запись на ремонт</small>
+                </span>
+            </a>
+
+            <nav class="nav" id="mainNav">
+                <button type="button" class="nav-btn active" data-view="services">Услуги</button>
+                <button type="button" class="nav-btn hidden" data-view="cars" id="navCars">Мои авто</button>
+                <button type="button" class="nav-btn hidden" data-view="orders" id="navOrders">Мои заявки</button>
+                <button type="button" class="nav-btn hidden" data-view="admin" id="navAdmin">Администрирование</button>
+            </nav>
+
+            <div class="auth-controls" id="authControls">
+                <button type="button" class="btn btn-primary btn-sm" id="openAuthBtn">Войти / Регистрация</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container main-content">
+        <!-- Приветственный баннер для неавторизованных пользователей -->
+        <section class="hero card" id="guestHero">
+            <div class="hero-body">
+                <div>
+                    <span class="badge badge-info">Быстрая запись в автосервис</span>
+                    <h1>Обслуживание и ремонт вашего автомобиля</h1>
+                    <p class="muted">
+                        Ознакомьтесь с прайс-листом, зарегистрируйтесь, добавьте свой автомобиль в гараж и оформите заявку на ремонт онлайн с отслеживанием статуса.
+                    </p>
+                </div>
+                <div class="hero-actions">
+                    <button type="button" class="btn btn-primary" id="heroAuthBtn">Войти в личный кабинет</button>
+                    <button type="button" class="btn btn-secondary" id="heroRegisterBtn">Регистрация</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Секция: Услуги -->
+        <section class="view active" id="view-services">
+            <div class="section-header">
+                <div>
+                    <h2>Доступные услуги автосервиса</h2>
+                    <p class="muted">Выберите подходящую услугу для оформления заявки на ремонт</p>
+                </div>
+                <div class="search-box">
+                    <input type="search" id="serviceSearch" placeholder="Поиск по названию или описанию..." autocomplete="off">
+                </div>
+            </div>
+            <div class="services-grid" id="servicesList"></div>
+        </section>
+
+        <!-- Секция: Мои автомобили -->
+        <section class="view" id="view-cars">
+            <div class="section-header">
+                <div>
+                    <h2>Мои автомобили</h2>
+                    <p class="muted">Добавьте автомобили для быстрого оформления заявок на ремонт</p>
+                </div>
+            </div>
+
+            <div class="two-col">
+                <div class="card">
+                    <h3>Добавить автомобиль</h3>
+                    <form id="addCarForm" class="form-stack">
+                        <div class="form-group">
+                            <label for="carBrand">Марка *</label>
+                            <input type="text" id="carBrand" name="brand" placeholder="Например: Toyota" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="carModel">Модель *</label>
+                            <input type="text" id="carModel" name="model" placeholder="Например: Camry" required>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="carYear">Год выпуска *</label>
+                                <input type="number" id="carYear" name="year" min="1900" max="2030" placeholder="2020" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="carVin">VIN-номер *</label>
+                                <input type="text" id="carVin" name="vin" minlength="5" placeholder="JTNB11HK003012345" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Добавить автомобиль</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h3>Список автомобилей</h3>
+                    <div id="carsList" class="stack-list"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Секция: Мои заявки -->
+        <section class="view" id="view-orders">
+            <div class="section-header">
+                <div>
+                    <h2>Мои заявки на ремонт</h2>
+                    <p class="muted">Создайте новую заявку или отслеживайте статус текущих обращений</p>
+                </div>
+            </div>
+
+            <div class="two-col">
+                <div class="card">
+                    <h3>Оформить заявку</h3>
+                    <form id="createOrderForm" class="form-stack">
+                        <div class="form-group">
+                            <label for="orderCar">Автомобиль *</label>
+                            <select id="orderCar" name="car_id" required>
+                                <option value="">Выберите автомобиль...</option>
+                            </select>
+                            <small class="hint hidden" id="noCarsHint">
+                                У вас пока нет добавленных автомобилей. <a href="#cars" id="goToCarsLink">Добавить авто</a>
+                            </small>
+                        </div>
+                        <div class="form-group">
+                            <label for="orderService">Услуга *</label>
+                            <select id="orderService" name="service_id" required>
+                                <option value="">Выберите услугу...</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="orderDescription">Комментарий / описание проблемы</label>
+                            <textarea id="orderDescription" name="description" rows="4" placeholder="Опишите симптомы неисправности, пробег или удобное время визита..."></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary" id="submitOrderBtn">Отправить заявку</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h3>История заявок</h3>
+                    <div id="clientOrdersList" class="stack-list"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Секция: Панель администратора -->
+        <section class="view" id="view-admin">
+            <div class="section-header">
+                <div>
+                    <h2>Панель администратора</h2>
+                    <p class="muted">Управление заявками клиентов и каталогом услуг</p>
+                </div>
+                <div class="subtabs">
+                    <button type="button" class="subtab-btn active" data-admintab="orders">Заявки клиентов</button>
+                    <button type="button" class="subtab-btn" data-admintab="services">Управление услугами</button>
+                </div>
+            </div>
+
+            <!-- Подвкладка: Все заявки -->
+            <div class="admin-panel active" id="admin-panel-orders">
+                <div class="stats-row" id="adminStats"></div>
+
+                <div class="card">
+                    <div class="toolbar">
+                        <input type="search" id="adminOrderSearch" placeholder="Поиск по клиенту, авто, VIN или услуге..." autocomplete="off">
+                        <select id="adminStatusFilter">
+                            <option value="">Все статусы</option>
+                            <option value="Новая">Новая</option>
+                            <option value="В работе">В работе</option>
+                            <option value="Ожидает запчасти">Ожидает запчасти</option>
+                            <option value="Готова">Готова</option>
+                            <option value="Выдана">Выдана</option>
+                            <option value="Отменена">Отменена</option>
+                        </select>
+                    </div>
+
+                    <div class="table-wrap">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>№</th>
+                                    <th>Дата</th>
+                                    <th>Клиент</th>
+                                    <th>Автомобиль</th>
+                                    <th>Услуга и цена</th>
+                                    <th>Комментарий</th>
+                                    <th>Статус</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminOrdersTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Подвкладка: Управление услугами -->
+            <div class="admin-panel" id="admin-panel-services">
+                <div class="two-col">
+                    <div class="card">
+                        <h3 id="serviceFormTitle">Добавить услугу</h3>
+                        <form id="adminServiceForm" class="form-stack">
+                            <input type="hidden" id="editServiceId" value="">
+                            <div class="form-group">
+                                <label for="serviceTitle">Название услуги *</label>
+                                <input type="text" id="serviceTitle" required placeholder="Например: Замена сцепления">
+                            </div>
+                            <div class="form-group">
+                                <label for="servicePrice">Стоимость (₽) *</label>
+                                <input type="number" id="servicePrice" min="0" step="50" required placeholder="3500">
+                            </div>
+                            <div class="form-group">
+                                <label for="serviceDesc">Описание</label>
+                                <textarea id="serviceDesc" rows="3" placeholder="Краткое описание работ..."></textarea>
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary" id="saveServiceBtn">Сохранить услугу</button>
+                                <button type="button" class="btn btn-secondary hidden" id="cancelEditServiceBtn">Отмена</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="card">
+                        <h3>Текущий прайс-лист</h3>
+                        <div id="adminServicesList" class="stack-list"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Модальное окно авторизации / регистрации -->
+    <div class="modal-backdrop hidden" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="authModalTitle">Личный кабинет</h3>
+                <button type="button" class="icon-btn" id="closeAuthModal" aria-label="Закрыть">&times;</button>
+            </div>
+            <div class="auth-tabs">
+                <button type="button" class="auth-tab active" data-authtab="login">Вход</button>
+                <button type="button" class="auth-tab" data-authtab="register">Регистрация</button>
+            </div>
+
+            <!-- Форма входа -->
+            <form id="loginForm" class="form-stack">
+                <div class="form-group">
+                    <label for="loginUsername">Логин</label>
+                    <input type="text" id="loginUsername" required autocomplete="username" placeholder="Введите логин">
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Пароль</label>
+                    <input type="password" id="loginPassword" required autocomplete="current-password" placeholder="Введите пароль">
+                </div>
+                <button type="submit" class="btn btn-primary">Войти</button>
+
+                <div class="demo-box">
+                    <span class="muted">Тестовые аккаунты:</span>
+                    <div class="demo-buttons">
+                        <button type="button" class="btn btn-secondary btn-xs" id="fillClientDemo">Клиент (client)</button>
+                        <button type="button" class="btn btn-secondary btn-xs" id="fillAdminDemo">Админ (admin)</button>
+                    </div>
+                </div>
+            </form>
+
+            <!-- Форма регистрации -->
+            <form id="registerForm" class="form-stack hidden">
+                <div class="form-group">
+                    <label for="regUsername">Логин * (минимум 3 символа)</label>
+                    <input type="text" id="regUsername" minlength="3" required autocomplete="username" placeholder="Придумайте логин">
+                </div>
+                <div class="form-group">
+                    <label for="regPhone">Телефон *</label>
+                    <input type="tel" id="regPhone" required placeholder="+7 (900) 123-45-67">
+                </div>
+                <div class="form-group">
+                    <label for="regEmail">Email</label>
+                    <input type="email" id="regEmail" placeholder="name@example.ru">
+                </div>
+                <div class="form-group">
+                    <label for="regPassword">Пароль * (минимум 4 символа)</label>
+                    <input type="password" id="regPassword" minlength="4" required autocomplete="new-password" placeholder="Придумайте пароль">
+                </div>
+                <button type="submit" class="btn btn-primary">Зарегистрироваться</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Контейнер для уведомлений -->
+    <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
